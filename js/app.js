@@ -4,7 +4,7 @@
    línea con los números → se copia "latitud, longitud")
    ===================================================== */
 const OBJETIVO = {
-    latitud: -18.288560,
+    latitud: -18.288601,
     longitud: -66.840217
 };
 const RADIO_METROS = 100;     // el objeto solo se muestra dentro de este radio
