@@ -2,95 +2,70 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a1411">
-  <title>RA con GPS</title>
-  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2418">
+  <title>Caza de Crash · Realidad Aumentada con GPS</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/estilos.css">
 
-  <!-- A-Frame 1.3.0 + AR.js 3.4.5 (build completo: incluye gps-new-camera y gps-new-entity-place) -->
+  <!-- 1) A-Frame 1.3.0 (versión usada en los ejemplos oficiales de AR.js location-based) -->
   <script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@ar-js-org/ar.js@3.4.5/aframe/build/aframe-ar.js"></script>
+
+  <!-- 2) AR.js 3.4.5: núcleo de geolocalización + componentes A-Frame (gps-new-camera, gps-new-entity-place).
+          El orden importa: primero ar-threex-location-only.js y después aframe-ar.js.
+          Si alguna URL diera error 404, usa estas alternativas (rama master):
+          https://raw.githack.com/AR-js-org/AR.js/master/three.js/build/ar-threex-location-only.js
+          https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js -->
+  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/three.js/build/ar-threex-location-only.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.js"></script>
 </head>
 <body>
 
-  <!-- La escena de RA se crea aquí al presionar "Iniciar experiencia" -->
-  <div id="escena-contenedor"></div>
-
-  <!-- ============ PANTALLA INICIAL ============ -->
-  <main id="pantalla-inicio">
-    <div class="inicio">
-      <div class="icono" aria-hidden="true">
-        <span class="onda"></span>
-        <span class="onda retraso"></span>
-        <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor"
-             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M24 43s14-12.4 14-23A14 14 0 0 0 10 20c0 10.6 14 23 14 23z"/>
-          <circle cx="24" cy="20" r="5"/>
-        </svg>
+  <!-- Pantalla inicial -->
+  <section id="pantalla-inicio">
+    <div class="inicio-contenido">
+      <div class="caja-logo" aria-hidden="true">
+        <span class="tabla t1"></span>
+        <span class="tabla t2"></span>
+        <span class="tabla t3"></span>
+        <span class="signo">!</span>
       </div>
-
-      <h1>Realidad Aumentada con GPS</h1>
-      <p class="lead">Camina hasta un punto real y descubre un objeto 3D con la cámara de tu celular.</p>
-
-      <ol class="pasos">
-        <li>Acepta los permisos de ubicación y cámara.</li>
-        <li>Camina hasta el punto marcado.</li>
-        <li>A menos de 20 m, apunta la cámara a tu alrededor.</li>
-      </ol>
-
-      <button id="btn-iniciar" class="btn-principal" type="button">Iniciar experiencia</button>
-      <p class="nota">Funciona mejor al aire libre y con el GPS activado.</p>
+      <h1>Hay un Crash escondido cerca</h1>
+      <p>Camina hasta el punto marcado. Cuando estés a menos de 20 metros, apunta la cámara y lo verás aparecer.</p>
+      <button id="btn-iniciar" type="button">Empezar la búsqueda</button>
+      <small>Necesitarás permitir la cámara y la ubicación.</small>
     </div>
-  </main>
+  </section>
 
-  <!-- ============ PANEL SOBRE LA CÁMARA ============ -->
-  <div id="panel" hidden>
-
-    <header class="barra">
-      <span id="estado-gps" class="espera">Esperando ubicación</span>
-      <button id="btn-reiniciar" class="btn-chip" type="button">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>
-        </svg>
-        Volver a iniciar
-      </button>
+  <!-- Panel de información (inferior, sobre la cámara) -->
+  <aside id="panel" hidden>
+    <header class="panel-cabecera">
+      <div class="distancia-bloque">
+        <span class="etiqueta">Te faltan</span>
+        <strong id="distancia" class="distancia">--</strong>
+      </div>
+      <div class="gps-bloque">
+        <span class="etiqueta">GPS</span>
+        <span id="estado-gps" class="espera">Esperando ubicación</span>
+      </div>
     </header>
 
-    <section id="tarjeta" class="tarjeta" aria-label="Estado de la búsqueda">
-      <p class="marca">RA CON GPS</p>
+    <p id="mensaje">Obteniendo tu ubicación...</p>
 
-      <div class="fila-dist">
-        <div>
-          <span class="etq">Distancia al objetivo</span>
-          <strong id="distancia">--</strong>
-        </div>
-        <div class="derecha">
-          <span class="etq">Precisión</span>
-          <span id="precision" class="valor-chico">--</span>
-        </div>
-      </div>
+    <dl class="datos">
+      <div><dt>Latitud</dt><dd id="lat">--</dd></div>
+      <div><dt>Longitud</dt><dd id="lon">--</dd></div>
+      <div><dt>Precisión</dt><dd id="precision">--</dd></div>
+    </dl>
 
-      <div class="progreso" aria-hidden="true"><div id="progreso"></div></div>
+    <button id="btn-reiniciar" type="button">Volver a iniciar</button>
+  </aside>
 
-      <p id="mensaje" role="status" aria-live="polite">Concede los permisos de cámara y ubicación.</p>
-
-      <div class="fila-coord">
-        <span>Lat <b id="lat">--</b></span>
-        <span>Lon <b id="lon">--</b></span>
-        <button id="btn-detalles" class="btn-texto" type="button"
-                aria-expanded="false" aria-controls="detalles">Detalles</button>
-      </div>
-
-      <dl id="detalles" hidden>
-        <div><dt>Objetivo</dt><dd id="objetivo-txt">--</dd></div>
-        <div><dt>GPS de la cámara AR</dt><dd id="sync">Esperando</dd></div>
-        <div><dt>Modelo 3D</dt><dd id="modelo-estado">--</dd></div>
-      </dl>
-    </section>
-
-  </div>
+  <!-- Aquí se crea la escena A-Frame cuando se pulsa "Empezar la búsqueda" -->
+  <div id="escena-contenedor"></div>
 
   <script src="js/app.js"></script>
 </body>
