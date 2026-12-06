@@ -8,8 +8,6 @@ const OBJETIVO = {
     longitud: -66.840217
 };
 const RADIO_METROS = 20;     // el objeto solo se muestra dentro de este radio
-const PRECISION_MAX = 100;   // metros. AR.js IGNORA lecturas GPS con peor precisión
-const SUELO = -1.4;          // altura de los pies del objeto respecto a la cámara (metros)
 
 /* OBJETO que va a aparecer:
    tipo   → 'cubo', 'esfera', 'cilindro', 'cono' o 'modelo'
@@ -20,7 +18,7 @@ const OBJETO = {
     tipo: 'modelo',
     color: '#e5383b',
     tamano: 2,
-    modelo: 'modelos/crash.glb'
+    modelo: 'models/stitch.glb'
 };
 /* ===================================================== */
 
@@ -74,7 +72,7 @@ function refrescarMensaje() {
         return setMensaje('No se pudo cargar el modelo 3D (' + OBJETO.modelo + '). Revisa el nombre y la carpeta.', 'error');
     }
     if (ultimaPrecision === null) return;   // aún sin lecturas
-    if (ultimaPrecision > PRECISION_MAX) {
+    if (ultimaPrecision > 100) {   // AR.js ignora lecturas peores a 100 m (valor por defecto)
         return setMensaje('Señal GPS débil (±' + Math.round(ultimaPrecision) + ' m). Sal a un lugar abierto.', 'aviso');
     }
     if (estaCerca && !camaraSincronizada) {
@@ -172,7 +170,7 @@ function crearEscena() {
             arjs="sourceType: webcam; videoTexture: true; debugUIEnabled: false"
             renderer="antialias: true; alpha: true">
 
-            <a-camera gps-new-camera="gpsMinDistance: 2; positionMinAccuracy: ${PRECISION_MAX}"></a-camera>
+            <a-camera gps-new-camera="gpsMinDistance: 2"></a-camera>
 
             <a-entity ${atributosObjeto()}
                 gps-new-entity-place="latitude: ${OBJETIVO.latitud}; longitude: ${OBJETIVO.longitud}">
@@ -182,21 +180,12 @@ function crearEscena() {
     const camara = document.querySelector('a-camera');
     const objeto = el('objeto');
 
-    // AR.js avisa cuando acepta una lectura GPS (si la precisión es peor que PRECISION_MAX, no avisa)
+    // AR.js avisa cuando acepta una lectura GPS (si la precisión es peor a 100 m, no avisa)
     camara.addEventListener('gps-camera-update-position', () => {
         camaraSincronizada = true;
         el('sync').textContent = 'Sincronizada';
         actualizarObjeto();
         refrescarMensaje();
-    });
-
-    // Altura inicial (las figuras básicas apoyan su base en el suelo)
-    objeto.addEventListener('loaded', () => {
-        if (OBJETO.tipo !== 'modelo') {
-            objeto.object3D.position.y = SUELO + OBJETO.tamano / 2;
-        } else if (estadoModelo === 'cargando') {
-            objeto.object3D.position.y = SUELO;
-        }
     });
 
     objeto.addEventListener('model-loaded', ajustarModelo);
@@ -231,8 +220,10 @@ function ajustarModelo() {
 
         objeto.object3D.scale.setScalar(factor);
         objeto.object3D.rotation.copy(rot);
-        // x y z los dejó AR.js según las coordenadas GPS; solo cambiamos la altura
-        objeto.object3D.position.set(pos.x, SUELO - caja.min.y * factor, pos.z);
+        // x y z los dejó AR.js según las coordenadas GPS; solo centramos el modelo
+        // verticalmente a la altura de la cámara para que sea fácil encontrarlo
+        const centro = caja.getCenter(new THREE.Vector3());
+        objeto.object3D.position.set(pos.x, -centro.y * factor, pos.z);
 
         estadoModelo = 'listo';
         el('modelo-estado').textContent = 'Listo (' + OBJETO.tamano + ' m)';
