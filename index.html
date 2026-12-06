@@ -3,39 +3,94 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1411">
   <title>RA con GPS</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/estilos.css">
 
-  <!-- A-Frame 1.3.0 + AR.js 3.4.5 (Location-Based). Versiones compatibles entre sí. -->
+  <!-- A-Frame 1.3.0 + AR.js 3.4.5 (build completo: incluye gps-new-camera y gps-new-entity-place) -->
   <script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@ar-js-org/ar.js@3.4.5/aframe/build/aframe-ar.js"></script>
 </head>
 <body>
 
-  <!-- Aquí se crea la escena de RA al presionar "Iniciar experiencia" -->
-  <div id="contenedor-ar"></div>
+  <!-- La escena de RA se crea aquí al presionar "Iniciar experiencia" -->
+  <div id="escena-contenedor"></div>
 
-  <!-- Pantalla inicial -->
+  <!-- ============ PANTALLA INICIAL ============ -->
   <main id="pantalla-inicio">
-    <h1>Realidad Aumentada con GPS</h1>
-    <p>Camina hasta el punto marcado y apunta la cámara para ver el objeto 3D.</p>
-    <button id="btn-iniciar" type="button">Iniciar experiencia</button>
-    <p id="aviso-inicio" class="aviso"></p>
+    <div class="inicio">
+      <div class="icono" aria-hidden="true">
+        <span class="onda"></span>
+        <span class="onda retraso"></span>
+        <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor"
+             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M24 43s14-12.4 14-23A14 14 0 0 0 10 20c0 10.6 14 23 14 23z"/>
+          <circle cx="24" cy="20" r="5"/>
+        </svg>
+      </div>
+
+      <h1>Realidad Aumentada con GPS</h1>
+      <p class="lead">Camina hasta un punto real y descubre un objeto 3D con la cámara de tu celular.</p>
+
+      <ol class="pasos">
+        <li>Acepta los permisos de ubicación y cámara.</li>
+        <li>Camina hasta el punto marcado.</li>
+        <li>A menos de 20 m, apunta la cámara a tu alrededor.</li>
+      </ol>
+
+      <button id="btn-iniciar" class="btn-principal" type="button">Iniciar experiencia</button>
+      <p class="nota">Funciona mejor al aire libre y con el GPS activado.</p>
+    </div>
   </main>
 
-  <!-- Panel pequeño de datos (aparece al iniciar) -->
-  <section id="panel" hidden>
-    <div class="fila titulo">
-      <strong>RA CON GPS</strong>
-      <span id="estado-gps" class="estado espera">Esperando ubicación</span>
-    </div>
-    <div class="fila"><span>Latitud</span><span id="lat">--</span></div>
-    <div class="fila"><span>Longitud</span><span id="lon">--</span></div>
-    <div class="fila"><span>Distancia</span><span id="dist">--</span></div>
-    <p id="mensaje" class="mensaje lejos">Buscando tu ubicación…</p>
-    <button id="btn-reiniciar" type="button">Volver a iniciar</button>
-  </section>
+  <!-- ============ PANEL SOBRE LA CÁMARA ============ -->
+  <div id="panel" hidden>
+
+    <header class="barra">
+      <span id="estado-gps" class="espera">Esperando ubicación</span>
+      <button id="btn-reiniciar" class="btn-chip" type="button">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>
+        </svg>
+        Volver a iniciar
+      </button>
+    </header>
+
+    <section id="tarjeta" class="tarjeta" aria-label="Estado de la búsqueda">
+      <p class="marca">RA CON GPS</p>
+
+      <div class="fila-dist">
+        <div>
+          <span class="etq">Distancia al objetivo</span>
+          <strong id="distancia">--</strong>
+        </div>
+        <div class="derecha">
+          <span class="etq">Precisión</span>
+          <span id="precision" class="valor-chico">--</span>
+        </div>
+      </div>
+
+      <div class="progreso" aria-hidden="true"><div id="progreso"></div></div>
+
+      <p id="mensaje" role="status" aria-live="polite">Concede los permisos de cámara y ubicación.</p>
+
+      <div class="fila-coord">
+        <span>Lat <b id="lat">--</b></span>
+        <span>Lon <b id="lon">--</b></span>
+        <button id="btn-detalles" class="btn-texto" type="button"
+                aria-expanded="false" aria-controls="detalles">Detalles</button>
+      </div>
+
+      <dl id="detalles" hidden>
+        <div><dt>Objetivo</dt><dd id="objetivo-txt">--</dd></div>
+        <div><dt>GPS de la cámara AR</dt><dd id="sync">Esperando</dd></div>
+        <div><dt>Modelo 3D</dt><dd id="modelo-estado">--</dd></div>
+      </dl>
+    </section>
+
+  </div>
 
   <script src="js/app.js"></script>
 </body>
