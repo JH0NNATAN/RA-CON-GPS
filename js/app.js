@@ -7,7 +7,7 @@ const OBJETIVO = {
     latitud: -18.288560,
     longitud: -66.840217
 };
-const RADIO_METROS = 20;     // el objeto solo se muestra dentro de este radio
+const RADIO_METROS = 100;     // el objeto solo se muestra dentro de este radio
 
 /* OBJETO que va a aparecer:
    tipo   → 'cubo', 'esfera', 'cilindro', 'cono' o 'modelo'
