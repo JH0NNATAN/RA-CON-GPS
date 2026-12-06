@@ -14,7 +14,7 @@ const OBJETIVO = {
 
 const RADIO_METROS = 20;                 // distancia para que aparezca el objeto
 const MODELO = "modelos/crash.glb";  // ruta de TU objeto 3D (.glb)
-const ESCALA = "1 1 1";                  // tamaño del objeto (prueba 0.1 o 5 si sale muy chico o grande)
+const ESCALA = "5 5 5";                  // tamaño del objeto (prueba 0.1 o 5 si sale muy chico o grande)
 const PRECISION_MAX = 100;               // metros; AR.js ignora lecturas GPS con peor precisión
 
 /* ---------- ELEMENTOS DE LA INTERFAZ ---------- */
