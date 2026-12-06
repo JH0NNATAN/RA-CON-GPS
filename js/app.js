@@ -20,7 +20,7 @@ const OBJETO = {
     tipo: 'modelo',
     color: '#e5383b',
     tamano: 2,
-    modelo: 'models/crash.glb'
+    modelo: 'modelos/crash.glb'
 };
 /* ===================================================== */
 
