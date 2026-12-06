@@ -1,0 +1,91 @@
+:root {
+  --fondo: #10201c;
+  --texto: #f2f7f5;
+  --acento: #3ddc97;
+  --alerta: #ffb84d;
+  --error: #ff6b6b;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+#contenedor-ar { position: fixed; inset: 0; }
+
+/* ---------- Pantalla inicial ---------- */
+#pantalla-inicio {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  background: var(--fondo);
+}
+#pantalla-inicio[hidden] { display: none; }
+#pantalla-inicio h1 { margin: 0; font-size: 1.8rem; line-height: 1.2; }
+#pantalla-inicio p { margin: 0; max-width: 32ch; opacity: .85; }
+
+button {
+  font: inherit;
+  font-weight: 600;
+  border: 0;
+  border-radius: 12px;
+  padding: 14px 24px;
+  color: #08130f;
+  background: var(--acento);
+  cursor: pointer;
+}
+button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+button:disabled { opacity: .5; }
+
+.aviso { color: var(--error); min-height: 1.2em; }
+
+/* ---------- Panel sobre la cámara (pequeño) ---------- */
+#panel {
+  position: fixed;
+  z-index: 10;
+  top: max(8px, env(safe-area-inset-top));
+  left: 8px;
+  width: min(240px, 62vw);
+  padding: 10px 12px;
+  font-size: .8rem;
+  border-radius: 12px;
+  background: rgba(16, 32, 28, .78);
+}
+#panel[hidden] { display: none; }
+
+.fila {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+}
+.fila span:last-child { font-variant-numeric: tabular-nums; }
+.titulo { margin-bottom: 4px; align-items: center; }
+
+.estado { font-size: .7rem; padding: 2px 8px; border-radius: 99px; color: #08130f; }
+.estado.espera { background: var(--alerta); }
+.estado.ok { background: var(--acento); }
+.estado.error { background: var(--error); }
+
+.mensaje { margin: 8px 0; font-weight: 600; }
+.mensaje.lejos { color: var(--alerta); }
+.mensaje.cerca { color: var(--acento); }
+.mensaje.error { color: var(--error); }
+
+#btn-reiniciar { width: 100%; padding: 8px 12px; font-size: .8rem; }
+
+/* El video de la cámara que crea AR.js debe quedar al fondo */
+video { object-fit: cover; }
